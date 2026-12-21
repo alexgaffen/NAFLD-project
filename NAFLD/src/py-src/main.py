@@ -21,6 +21,7 @@ import queue
 import threading
 
 from auth import auth_bp, init_db, login_required
+from upload_cleanup import start_cleanup
 
 # U-Net (Round 1) inference — loaded once at startup, see UNET_MODEL below
 from inference import load_model as _unet_load_model, run_inference as _unet_run_inference
@@ -81,6 +82,12 @@ UPLOAD_FOLDER = os.environ.get('NAFLD_UPLOAD_FOLDER', 'C:\\Users\\alexg\\Documen
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'bmp', 'tif', 'tiff', 'svs'}
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+# Delete uploads this many hours after they were last written (0 disables).
+# Only runs where NAFLD_UPLOAD_FOLDER is set, so the local dev folder is never swept.
+UPLOAD_RETENTION_HOURS = float(os.environ.get('NAFLD_UPLOAD_RETENTION_HOURS', 24))
+if 'NAFLD_UPLOAD_FOLDER' in os.environ and UPLOAD_RETENTION_HOURS > 0:
+    start_cleanup(UPLOAD_FOLDER, UPLOAD_RETENTION_HOURS)
 
 upload_file_dict = {}
 # upload_file_list = []
